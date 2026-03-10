@@ -1,0 +1,279 @@
+repo,instance_id,base_commit,patch,test_patch,problem_statement,requirements,interface,repo_language,fail_to_pass,pass_to_pass,issue_specificity,issue_categories,before_repo_set_cmd,selected_test_files_to_run
+afterquery/my-repo,my-repo.task-1,3e44fdc4d1636a2b1599c6688a76e13216a413dd,"diff --git a/examples/custom404/main.go b/examples/custom404/main.go
+new file mode 100644
+index 0000000..b6a02aa
+--- /dev/null
++++ b/examples/custom404/main.go
+@@ -0,0 +1,26 @@
++package main
++
++import (
++	""net/http""
++
++	""github.com/gin-gonic/gin""
++)
++
++func main() {
++	r := gin.Default()
++
++	r.NoRoute(func(c *gin.Context) {
++		c.JSON(http.StatusNotFound, gin.H{
++			""status"": 404,
++			""message"": ""route not found"",
++		})
++	})
++
++	r.GET(""/ping"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""message"": ""pong"",
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+",,"## Task: Add Custom 404 Handler
+
+Implement a custom 404 (Not Found) handler in the Gin router.
+
+Requirements:
+1. Add a NoRoute handler to the router that returns JSON
+2. The response must have HTTP status code 404
+3. The JSON response must contain a ""message"" field with value ""route not found""
+4. The JSON response must contain a ""status"" field with value 404",,,Python,"['test_custom404_file_exists', 'test_noroute_handler_present', 'test_returns_404_status', 'test_message_field_present', 'test_status_field_present', 'test_ping_route_present']",[],,,,['tasks/task-1/task_tests.py']
+afterquery/my-repo,my-repo.task-2,3e44fdc4d1636a2b1599c6688a76e13216a413dd,"diff --git a/examples/custom404/main.go b/examples/custom404/main.go
+new file mode 100644
+index 0000000..b6a02aa
+--- /dev/null
++++ b/examples/custom404/main.go
+@@ -0,0 +1,26 @@
++package main
++
++import (
++	""net/http""
++
++	""github.com/gin-gonic/gin""
++)
++
++func main() {
++	r := gin.Default()
++
++	r.NoRoute(func(c *gin.Context) {
++		c.JSON(http.StatusNotFound, gin.H{
++			""status"": 404,
++			""message"": ""route not found"",
++		})
++	})
++
++	r.GET(""/ping"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""message"": ""pong"",
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+diff --git a/examples/logging/main.go b/examples/logging/main.go
+new file mode 100644
+index 0000000..1769b31
+--- /dev/null
++++ b/examples/logging/main.go
+@@ -0,0 +1,28 @@
++package main
++
++import (
++	""fmt""
++	""net/http""
++
++	""github.com/gin-gonic/gin""
++)
++
++func RequestLogger() gin.HandlerFunc {
++	return func(c *gin.Context) {
++		c.Next()
++		fmt.Printf(""%s %s %d\n"", c.Request.Method, c.Request.URL.Path, c.Writer.Status())
++	}
++}
++
++func main() {
++	r := gin.Default()
++	r.Use(RequestLogger())
++
++	r.GET(""/hello"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""message"": ""hello world"",
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+",,"## Task: Add Request Logging Middleware
+
+Implement a custom request logging middleware for the Gin router.
+
+Requirements:
+1. Create a new file examples/logging/main.go
+2. Add a custom middleware function called RequestLogger
+3. The middleware must log the HTTP method and request path for each request
+4. The middleware must log the response status code after the request is handled
+5. The log output must use the format: ""METHOD PATH STATUS""
+6. Register the middleware globally on the router
+7. Add a GET /hello route that returns JSON: {""message"": ""hello world""}
+8. The server must run on port 8080",,,Python,"['test_logging_file_exists', 'test_request_logger_function_present', 'test_middleware_registered', 'test_hello_route_present', 'test_hello_message_present', 'test_server_port_present']",[],,,,['tasks/task-2/task_tests.py']
+afterquery/my-repo,my-repo.task-3,3e44fdc4d1636a2b1599c6688a76e13216a413dd,"diff --git a/examples/ratelimit/main.go b/examples/ratelimit/main.go
+new file mode 100644
+index 0000000..eee9613
+--- /dev/null
++++ b/examples/ratelimit/main.go
+@@ -0,0 +1,43 @@
++package main
++
++import (
++	""net/http""
++	""sync""
++
++	""github.com/gin-gonic/gin""
++)
++
++var (`n	counts = make(map[string]int)
++	mu     sync.Mutex
++)
++
++func RateLimiter() gin.HandlerFunc {
++	return func(c *gin.Context) {
++		ip := c.ClientIP()
++		mu.Lock()
++		counts[ip]++
++		count := counts[ip]
++		mu.Unlock()
++		if count > 5 {
++			c.JSON(http.StatusTooManyRequests, gin.H{
++				""error"": ""rate limit exceeded"",
++			})
++			c.Abort()
++			return
++		}
++		c.Next()
++	}
++}
++
++func main() {
++	r := gin.Default()
++	r.Use(RateLimiter())
++
++	r.GET(""/api"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""message"": ""ok"",
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+",,"## Task: Add Rate Limiting Middleware
+
+Implement a rate limiting middleware for the Gin router.
+
+Requirements:
+1. Create a new file examples/ratelimit/main.go
+2. Add a middleware function called RateLimiter
+3. The middleware must track request counts per IP address
+4. Return HTTP 429 (Too Many Requests) with JSON {""error"": ""rate limit exceeded""} when limit is exceeded
+5. Allow a maximum of 5 requests before rate limiting triggers
+6. Register the middleware globally on the router
+7. Add a GET /api route that returns JSON: {""message"": ""ok""}
+8. The server must run on port 8080",,,Python,"['test_ratelimit_file_exists', 'test_ratelimiter_function_present', 'test_429_status_present', 'test_error_message_present', 'test_api_route_present', 'test_server_port_present']",[],,,,['tasks/task-3/task_tests.py']
+afterquery/my-repo,my-repo.task-4,3e44fdc4d1636a2b1599c6688a76e13216a413dd,"diff --git a/examples/healthcheck/main.go b/examples/healthcheck/main.go
+new file mode 100644
+index 0000000..1b6fdb1
+--- /dev/null
++++ b/examples/healthcheck/main.go
+@@ -0,0 +1,26 @@
++package main
++
++import (
++	""net/http""
++
++	""github.com/gin-gonic/gin""
++)
++
++func main() {
++	r := gin.Default()
++
++	r.GET(""/health"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""status"": ""ok"",
++			""version"": ""1.0"",
++		})
++	})
++
++	r.GET(""/ready"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""ready"": true,
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+",,"## Task: Add Health Check Endpoint
+
+Implement a health check endpoint for the Gin router.
+
+Requirements:
+1. Create a new file examples/healthcheck/main.go
+2. Add a GET /health route
+3. The route must return HTTP 200 with JSON: {""status"": ""ok"", ""version"": ""1.0""}
+4. Add a GET /ready route that returns HTTP 200 with JSON: {""ready"": true}
+5. The server must run on port 8080",,,Python,"['test_healthcheck_file_exists', 'test_health_route_present', 'test_ready_route_present', 'test_status_ok_present', 'test_ready_true_present', 'test_server_port_present']",[],,,,['tasks/task-4/task_tests.py']
+afterquery/my-repo,my-repo.task-5,3e44fdc4d1636a2b1599c6688a76e13216a413dd,"diff --git a/examples/cors/main.go b/examples/cors/main.go
+new file mode 100644
+index 0000000..b842a25
+--- /dev/null
++++ b/examples/cors/main.go
+@@ -0,0 +1,29 @@
++package main
++
++import (
++	""net/http""
++
++	""github.com/gin-gonic/gin""
++)
++
++func CORSMiddleware() gin.HandlerFunc {
++	return func(c *gin.Context) {
++		c.Header(""Access-Control-Allow-Origin"", ""*"")
++		c.Header(""Access-Control-Allow-Methods"", ""GET, POST, OPTIONS"")
++		c.Header(""Access-Control-Allow-Headers"", ""Content-Type"")
++		c.Next()
++	}
++}
++
++func main() {
++	r := gin.Default()
++	r.Use(CORSMiddleware())
++
++	r.GET(""/data"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""data"": ""hello"",
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+",,"## Task: Add CORS Middleware
+
+Implement CORS (Cross-Origin Resource Sharing) middleware for the Gin router.
+
+Requirements:
+1. Create a new file examples/cors/main.go
+2. Add a middleware function called CORSMiddleware
+3. The middleware must set the header Access-Control-Allow-Origin to *
+4. The middleware must set the header Access-Control-Allow-Methods to GET, POST, OPTIONS
+5. The middleware must set the header Access-Control-Allow-Headers to Content-Type
+6. Register the middleware globally on the router
+7. Add a GET /data route that returns JSON: {""data"": ""hello""}
+8. The server must run on port 8080",,,Python,"['test_cors_file_exists', 'test_cors_middleware_function_present', 'test_allow_origin_present', 'test_allow_methods_present', 'test_data_route_present', 'test_server_port_present']",[],,,,['tasks/task-5/task_tests.py']

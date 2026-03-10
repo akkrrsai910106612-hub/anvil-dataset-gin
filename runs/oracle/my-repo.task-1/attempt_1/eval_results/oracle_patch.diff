@@ -1,0 +1,33 @@
+diff --git a/examples/custom404/main.go b/examples/custom404/main.go
+new file mode 100644
+index 0000000..b6a02aa
+--- /dev/null
++++ b/examples/custom404/main.go
+@@ -0,0 +1,26 @@
++package main
++
++import (
++	"net/http"
++
++	"github.com/gin-gonic/gin"
++)
++
++func main() {
++	r := gin.Default()
++
++	r.NoRoute(func(c *gin.Context) {
++		c.JSON(http.StatusNotFound, gin.H{
++			"status": 404,
++			"message": "route not found",
++		})
++	})
++
++	r.GET("/ping", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			"message": "pong",
++		})
++	})
++
++	r.Run(":8080")
++}
+\ No newline at end of file

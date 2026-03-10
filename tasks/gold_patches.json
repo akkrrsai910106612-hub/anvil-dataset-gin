@@ -1,0 +1,27 @@
+[
+  {
+    "instance_id": "my-repo.task-1",
+    "patch": "diff --git a/examples/custom404/main.go b/examples/custom404/main.go\nnew file mode 100644\nindex 0000000..b6a02aa\n--- /dev/null\n+++ b/examples/custom404/main.go\n@@ -0,0 +1,26 @@\n+package main\n+\n+import (\n+\t\"net/http\"\n+\n+\t\"github.com/gin-gonic/gin\"\n+)\n+\n+func main() {\n+\tr := gin.Default()\n+\n+\tr.NoRoute(func(c *gin.Context) {\n+\t\tc.JSON(http.StatusNotFound, gin.H{\n+\t\t\t\"status\": 404,\n+\t\t\t\"message\": \"route not found\",\n+\t\t})\n+\t})\n+\n+\tr.GET(\"/ping\", func(c *gin.Context) {\n+\t\tc.JSON(http.StatusOK, gin.H{\n+\t\t\t\"message\": \"pong\",\n+\t\t})\n+\t})\n+\n+\tr.Run(\":8080\")\n+}\n\\ No newline at end of file\n",
+    "prefix": "gold"
+  },
+  {
+    "instance_id": "my-repo.task-2",
+    "patch": "diff --git a/examples/custom404/main.go b/examples/custom404/main.go\nnew file mode 100644\nindex 0000000..b6a02aa\n--- /dev/null\n+++ b/examples/custom404/main.go\n@@ -0,0 +1,26 @@\n+package main\n+\n+import (\n+\t\"net/http\"\n+\n+\t\"github.com/gin-gonic/gin\"\n+)\n+\n+func main() {\n+\tr := gin.Default()\n+\n+\tr.NoRoute(func(c *gin.Context) {\n+\t\tc.JSON(http.StatusNotFound, gin.H{\n+\t\t\t\"status\": 404,\n+\t\t\t\"message\": \"route not found\",\n+\t\t})\n+\t})\n+\n+\tr.GET(\"/ping\", func(c *gin.Context) {\n+\t\tc.JSON(http.StatusOK, gin.H{\n+\t\t\t\"message\": \"pong\",\n+\t\t})\n+\t})\n+\n+\tr.Run(\":8080\")\n+}\n\\ No newline at end of file\ndiff --git a/examples/logging/main.go b/examples/logging/main.go\nnew file mode 100644\nindex 0000000..1769b31\n--- /dev/null\n+++ b/examples/logging/main.go\n@@ -0,0 +1,28 @@\n+package main\n+\n+import (\n+\t\"fmt\"\n+\t\"net/http\"\n+\n+\t\"github.com/gin-gonic/gin\"\n+)\n+\n+func RequestLogger() gin.HandlerFunc {\n+\treturn func(c *gin.Context) {\n+\t\tc.Next()\n+\t\tfmt.Printf(\"%s %s %d\\n\", c.Request.Method, c.Request.URL.Path, c.Writer.Status())\n+\t}\n+}\n+\n+func main() {\n+\tr := gin.Default()\n+\tr.Use(RequestLogger())\n+\n+\tr.GET(\"/hello\", func(c *gin.Context) {\n+\t\tc.JSON(http.StatusOK, gin.H{\n+\t\t\t\"message\": \"hello world\",\n+\t\t})\n+\t})\n+\n+\tr.Run(\":8080\")\n+}\n\\ No newline at end of file\n",
+    "prefix": "gold"
+  },
+  {
+    "instance_id": "my-repo.task-3",
+    "patch": "diff --git a/examples/ratelimit/main.go b/examples/ratelimit/main.go\nnew file mode 100644\nindex 0000000..eee9613\n--- /dev/null\n+++ b/examples/ratelimit/main.go\n@@ -0,0 +1,43 @@\n+package main\n+\n+import (\n+\t\"net/http\"\n+\t\"sync\"\n+\n+\t\"github.com/gin-gonic/gin\"\n+)\n+\n+var (`n\tcounts = make(map[string]int)\n+\tmu     sync.Mutex\n+)\n+\n+func RateLimiter() gin.HandlerFunc {\n+\treturn func(c *gin.Context) {\n+\t\tip := c.ClientIP()\n+\t\tmu.Lock()\n+\t\tcounts[ip]++\n+\t\tcount := counts[ip]\n+\t\tmu.Unlock()\n+\t\tif count > 5 {\n+\t\t\tc.JSON(http.StatusTooManyRequests, gin.H{\n+\t\t\t\t\"error\": \"rate limit exceeded\",\n+\t\t\t})\n+\t\t\tc.Abort()\n+\t\t\treturn\n+\t\t}\n+\t\tc.Next()\n+\t}\n+}\n+\n+func main() {\n+\tr := gin.Default()\n+\tr.Use(RateLimiter())\n+\n+\tr.GET(\"/api\", func(c *gin.Context) {\n+\t\tc.JSON(http.StatusOK, gin.H{\n+\t\t\t\"message\": \"ok\",\n+\t\t})\n+\t})\n+\n+\tr.Run(\":8080\")\n+}\n\\ No newline at end of file\n",
+    "prefix": "gold"
+  },
+  {
+    "instance_id": "my-repo.task-4",
+    "patch": "diff --git a/examples/healthcheck/main.go b/examples/healthcheck/main.go\nnew file mode 100644\nindex 0000000..1b6fdb1\n--- /dev/null\n+++ b/examples/healthcheck/main.go\n@@ -0,0 +1,26 @@\n+package main\n+\n+import (\n+\t\"net/http\"\n+\n+\t\"github.com/gin-gonic/gin\"\n+)\n+\n+func main() {\n+\tr := gin.Default()\n+\n+\tr.GET(\"/health\", func(c *gin.Context) {\n+\t\tc.JSON(http.StatusOK, gin.H{\n+\t\t\t\"status\": \"ok\",\n+\t\t\t\"version\": \"1.0\",\n+\t\t})\n+\t})\n+\n+\tr.GET(\"/ready\", func(c *gin.Context) {\n+\t\tc.JSON(http.StatusOK, gin.H{\n+\t\t\t\"ready\": true,\n+\t\t})\n+\t})\n+\n+\tr.Run(\":8080\")\n+}\n\\ No newline at end of file\n",
+    "prefix": "gold"
+  },
+  {
+    "instance_id": "my-repo.task-5",
+    "patch": "diff --git a/examples/cors/main.go b/examples/cors/main.go\nnew file mode 100644\nindex 0000000..b842a25\n--- /dev/null\n+++ b/examples/cors/main.go\n@@ -0,0 +1,29 @@\n+package main\n+\n+import (\n+\t\"net/http\"\n+\n+\t\"github.com/gin-gonic/gin\"\n+)\n+\n+func CORSMiddleware() gin.HandlerFunc {\n+\treturn func(c *gin.Context) {\n+\t\tc.Header(\"Access-Control-Allow-Origin\", \"*\")\n+\t\tc.Header(\"Access-Control-Allow-Methods\", \"GET, POST, OPTIONS\")\n+\t\tc.Header(\"Access-Control-Allow-Headers\", \"Content-Type\")\n+\t\tc.Next()\n+\t}\n+}\n+\n+func main() {\n+\tr := gin.Default()\n+\tr.Use(CORSMiddleware())\n+\n+\tr.GET(\"/data\", func(c *gin.Context) {\n+\t\tc.JSON(http.StatusOK, gin.H{\n+\t\t\t\"data\": \"hello\",\n+\t\t})\n+\t})\n+\n+\tr.Run(\":8080\")\n+}\n\\ No newline at end of file\n",
+    "prefix": "gold"
+  }
+]

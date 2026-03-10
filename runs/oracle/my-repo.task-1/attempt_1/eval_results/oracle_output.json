@@ -1,0 +1,1 @@
+{"tests": [{"name": "test_custom404_file_exists", "status": "PASSED"}, {"name": "test_noroute_handler_present", "status": "PASSED"}, {"name": "test_returns_404_status", "status": "PASSED"}, {"name": "test_message_field_present", "status": "PASSED"}, {"name": "test_status_field_present", "status": "PASSED"}, {"name": "test_ping_route_present", "status": "PASSED"}]}

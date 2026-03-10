@@ -1,0 +1,50 @@
+diff --git a/examples/ratelimit/main.go b/examples/ratelimit/main.go
+new file mode 100644
+index 0000000..eee9613
+--- /dev/null
++++ b/examples/ratelimit/main.go
+@@ -0,0 +1,43 @@
++package main
++
++import (
++	"net/http"
++	"sync"
++
++	"github.com/gin-gonic/gin"
++)
++
++var (`n	counts = make(map[string]int)
++	mu     sync.Mutex
++)
++
++func RateLimiter() gin.HandlerFunc {
++	return func(c *gin.Context) {
++		ip := c.ClientIP()
++		mu.Lock()
++		counts[ip]++
++		count := counts[ip]
++		mu.Unlock()
++		if count > 5 {
++			c.JSON(http.StatusTooManyRequests, gin.H{
++				"error": "rate limit exceeded",
++			})
++			c.Abort()
++			return
++		}
++		c.Next()
++	}
++}
++
++func main() {
++	r := gin.Default()
++	r.Use(RateLimiter())
++
++	r.GET("/api", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			"message": "ok",
++		})
++	})
++
++	r.Run(":8080")
++}
+\ No newline at end of file

@@ -1,0 +1,82 @@
+repo,instance_id,base_commit,patch,test_patch,problem_statement,requirements,interface,repo_language,fail_to_pass,pass_to_pass,issue_specificity,issue_categories,before_repo_set_cmd,selected_test_files_to_run
+afterquery/my-repo,my-repo.task-2,3e44fdc4d1636a2b1599c6688a76e13216a413dd,"diff --git a/examples/custom404/main.go b/examples/custom404/main.go
+new file mode 100644
+index 0000000..b6a02aa
+--- /dev/null
++++ b/examples/custom404/main.go
+@@ -0,0 +1,26 @@
++package main
++
++import (
++	""net/http""
++
++	""github.com/gin-gonic/gin""
++)
++
++func main() {
++	r := gin.Default()
++
++	r.NoRoute(func(c *gin.Context) {
++		c.JSON(http.StatusNotFound, gin.H{
++			""status"": 404,
++			""message"": ""route not found"",
++		})
++	})
++
++	r.GET(""/ping"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""message"": ""pong"",
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+diff --git a/examples/logging/main.go b/examples/logging/main.go
+new file mode 100644
+index 0000000..1769b31
+--- /dev/null
++++ b/examples/logging/main.go
+@@ -0,0 +1,28 @@
++package main
++
++import (
++	""fmt""
++	""net/http""
++
++	""github.com/gin-gonic/gin""
++)
++
++func RequestLogger() gin.HandlerFunc {
++	return func(c *gin.Context) {
++		c.Next()
++		fmt.Printf(""%s %s %d\n"", c.Request.Method, c.Request.URL.Path, c.Writer.Status())
++	}
++}
++
++func main() {
++	r := gin.Default()
++	r.Use(RequestLogger())
++
++	r.GET(""/hello"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""message"": ""hello world"",
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+",,"## Task: Add Request Logging Middleware
+
+Implement a custom request logging middleware for the Gin router.
+
+Requirements:
+1. Create a new file examples/logging/main.go
+2. Add a custom middleware function called RequestLogger
+3. The middleware must log the HTTP method and request path for each request
+4. The middleware must log the response status code after the request is handled
+5. The log output must use the format: ""METHOD PATH STATUS""
+6. Register the middleware globally on the router
+7. Add a GET /hello route that returns JSON: {""message"": ""hello world""}
+8. The server must run on port 8080",,,Python,"['test_logging_file_exists', 'test_request_logger_function_present', 'test_middleware_registered', 'test_hello_route_present', 'test_hello_message_present', 'test_server_port_present']",[],,,,['tasks/task-2/task_tests.py']

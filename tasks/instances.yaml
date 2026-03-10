@@ -1,0 +1,128 @@
+- instance_id: my-repo.task-1
+  repo_name: my-repo
+  base_commit: 3e44fdc4d1636a2b1599c6688a76e13216a413dd
+  image_name: karthiksaiarunreddy/anvil-images:my-repo.task-1
+  problem_statement: '## Task: Add Custom 404 Handler
+
+
+    Implement a custom 404 (Not Found) handler in the Gin router.
+
+
+    Requirements:
+
+    1. Add a NoRoute handler to the router that returns JSON
+
+    2. The response must have HTTP status code 404
+
+    3. The JSON response must contain a "message" field with value "route not found"
+
+    4. The JSON response must contain a "status" field with value 404'
+  before_repo_set_cmd: ''
+- instance_id: my-repo.task-2
+  repo_name: my-repo
+  base_commit: 3e44fdc4d1636a2b1599c6688a76e13216a413dd
+  image_name: karthiksaiarunreddy/anvil-images:my-repo.task-2
+  problem_statement: '## Task: Add Request Logging Middleware
+
+
+    Implement a custom request logging middleware for the Gin router.
+
+
+    Requirements:
+
+    1. Create a new file examples/logging/main.go
+
+    2. Add a custom middleware function called RequestLogger
+
+    3. The middleware must log the HTTP method and request path for each request
+
+    4. The middleware must log the response status code after the request is handled
+
+    5. The log output must use the format: "METHOD PATH STATUS"
+
+    6. Register the middleware globally on the router
+
+    7. Add a GET /hello route that returns JSON: {"message": "hello world"}
+
+    8. The server must run on port 8080'
+  before_repo_set_cmd: ''
+- instance_id: my-repo.task-3
+  repo_name: my-repo
+  base_commit: 3e44fdc4d1636a2b1599c6688a76e13216a413dd
+  image_name: karthiksaiarunreddy/anvil-images:my-repo.task-3
+  problem_statement: '## Task: Add Rate Limiting Middleware
+
+
+    Implement a rate limiting middleware for the Gin router.
+
+
+    Requirements:
+
+    1. Create a new file examples/ratelimit/main.go
+
+    2. Add a middleware function called RateLimiter
+
+    3. The middleware must track request counts per IP address
+
+    4. Return HTTP 429 (Too Many Requests) with JSON {"error": "rate limit exceeded"}
+    when limit is exceeded
+
+    5. Allow a maximum of 5 requests before rate limiting triggers
+
+    6. Register the middleware globally on the router
+
+    7. Add a GET /api route that returns JSON: {"message": "ok"}
+
+    8. The server must run on port 8080'
+  before_repo_set_cmd: ''
+- instance_id: my-repo.task-4
+  repo_name: my-repo
+  base_commit: 3e44fdc4d1636a2b1599c6688a76e13216a413dd
+  image_name: karthiksaiarunreddy/anvil-images:my-repo.task-4
+  problem_statement: '## Task: Add Health Check Endpoint
+
+
+    Implement a health check endpoint for the Gin router.
+
+
+    Requirements:
+
+    1. Create a new file examples/healthcheck/main.go
+
+    2. Add a GET /health route
+
+    3. The route must return HTTP 200 with JSON: {"status": "ok", "version": "1.0"}
+
+    4. Add a GET /ready route that returns HTTP 200 with JSON: {"ready": true}
+
+    5. The server must run on port 8080'
+  before_repo_set_cmd: ''
+- instance_id: my-repo.task-5
+  repo_name: my-repo
+  base_commit: 3e44fdc4d1636a2b1599c6688a76e13216a413dd
+  image_name: karthiksaiarunreddy/anvil-images:my-repo.task-5
+  problem_statement: '## Task: Add CORS Middleware
+
+
+    Implement CORS (Cross-Origin Resource Sharing) middleware for the Gin router.
+
+
+    Requirements:
+
+    1. Create a new file examples/cors/main.go
+
+    2. Add a middleware function called CORSMiddleware
+
+    3. The middleware must set the header Access-Control-Allow-Origin to *
+
+    4. The middleware must set the header Access-Control-Allow-Methods to GET, POST,
+    OPTIONS
+
+    5. The middleware must set the header Access-Control-Allow-Headers to Content-Type
+
+    6. Register the middleware globally on the router
+
+    7. Add a GET /data route that returns JSON: {"data": "hello"}
+
+    8. The server must run on port 8080'
+  before_repo_set_cmd: ''

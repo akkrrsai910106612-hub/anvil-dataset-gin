@@ -1,0 +1,4 @@
+Instance ID: my-repo.task-4
+Test Files: tasks/task-4/task_tests.py
+FAIL_TO_PASS: ['test_healthcheck_file_exists', 'test_health_route_present', 'test_ready_route_present', 'test_status_ok_present', 'test_ready_true_present', 'test_server_port_present']
+PASS_TO_PASS: []

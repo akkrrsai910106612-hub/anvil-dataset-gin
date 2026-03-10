@@ -1,0 +1,44 @@
+repo,instance_id,base_commit,patch,test_patch,problem_statement,requirements,interface,repo_language,fail_to_pass,pass_to_pass,issue_specificity,issue_categories,before_repo_set_cmd,selected_test_files_to_run
+afterquery/my-repo,my-repo.task-4,3e44fdc4d1636a2b1599c6688a76e13216a413dd,"diff --git a/examples/healthcheck/main.go b/examples/healthcheck/main.go
+new file mode 100644
+index 0000000..1b6fdb1
+--- /dev/null
++++ b/examples/healthcheck/main.go
+@@ -0,0 +1,26 @@
++package main
++
++import (
++	""net/http""
++
++	""github.com/gin-gonic/gin""
++)
++
++func main() {
++	r := gin.Default()
++
++	r.GET(""/health"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""status"": ""ok"",
++			""version"": ""1.0"",
++		})
++	})
++
++	r.GET(""/ready"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""ready"": true,
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+",,"## Task: Add Health Check Endpoint
+
+Implement a health check endpoint for the Gin router.
+
+Requirements:
+1. Create a new file examples/healthcheck/main.go
+2. Add a GET /health route
+3. The route must return HTTP 200 with JSON: {""status"": ""ok"", ""version"": ""1.0""}
+4. Add a GET /ready route that returns HTTP 200 with JSON: {""ready"": true}
+5. The server must run on port 8080",,,Python,"['test_healthcheck_file_exists', 'test_health_route_present', 'test_ready_route_present', 'test_status_ok_present', 'test_ready_true_present', 'test_server_port_present']",[],,,,['tasks/task-4/task_tests.py']

@@ -1,0 +1,64 @@
+repo,instance_id,base_commit,patch,test_patch,problem_statement,requirements,interface,repo_language,fail_to_pass,pass_to_pass,issue_specificity,issue_categories,before_repo_set_cmd,selected_test_files_to_run
+afterquery/my-repo,my-repo.task-3,3e44fdc4d1636a2b1599c6688a76e13216a413dd,"diff --git a/examples/ratelimit/main.go b/examples/ratelimit/main.go
+new file mode 100644
+index 0000000..eee9613
+--- /dev/null
++++ b/examples/ratelimit/main.go
+@@ -0,0 +1,43 @@
++package main
++
++import (
++	""net/http""
++	""sync""
++
++	""github.com/gin-gonic/gin""
++)
++
++var (`n	counts = make(map[string]int)
++	mu     sync.Mutex
++)
++
++func RateLimiter() gin.HandlerFunc {
++	return func(c *gin.Context) {
++		ip := c.ClientIP()
++		mu.Lock()
++		counts[ip]++
++		count := counts[ip]
++		mu.Unlock()
++		if count > 5 {
++			c.JSON(http.StatusTooManyRequests, gin.H{
++				""error"": ""rate limit exceeded"",
++			})
++			c.Abort()
++			return
++		}
++		c.Next()
++	}
++}
++
++func main() {
++	r := gin.Default()
++	r.Use(RateLimiter())
++
++	r.GET(""/api"", func(c *gin.Context) {
++		c.JSON(http.StatusOK, gin.H{
++			""message"": ""ok"",
++		})
++	})
++
++	r.Run("":8080"")
++}
+\ No newline at end of file
+",,"## Task: Add Rate Limiting Middleware
+
+Implement a rate limiting middleware for the Gin router.
+
+Requirements:
+1. Create a new file examples/ratelimit/main.go
+2. Add a middleware function called RateLimiter
+3. The middleware must track request counts per IP address
+4. Return HTTP 429 (Too Many Requests) with JSON {""error"": ""rate limit exceeded""} when limit is exceeded
+5. Allow a maximum of 5 requests before rate limiting triggers
+6. Register the middleware globally on the router
+7. Add a GET /api route that returns JSON: {""message"": ""ok""}
+8. The server must run on port 8080",,,Python,"['test_ratelimit_file_exists', 'test_ratelimiter_function_present', 'test_429_status_present', 'test_error_message_present', 'test_api_route_present', 'test_server_port_present']",[],,,,['tasks/task-3/task_tests.py']

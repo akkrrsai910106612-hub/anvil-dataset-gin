@@ -1,0 +1,1 @@
+{"tests": [{"name": "test_logging_file_exists", "status": "PASSED"}, {"name": "test_request_logger_function_present", "status": "PASSED"}, {"name": "test_middleware_registered", "status": "PASSED"}, {"name": "test_hello_route_present", "status": "PASSED"}, {"name": "test_hello_message_present", "status": "PASSED"}, {"name": "test_server_port_present", "status": "PASSED"}]}

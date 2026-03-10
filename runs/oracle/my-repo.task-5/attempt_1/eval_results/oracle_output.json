@@ -1,0 +1,1 @@
+{"tests": [{"name": "test_cors_file_exists", "status": "PASSED"}, {"name": "test_cors_middleware_function_present", "status": "PASSED"}, {"name": "test_allow_origin_present", "status": "PASSED"}, {"name": "test_allow_methods_present", "status": "PASSED"}, {"name": "test_data_route_present", "status": "PASSED"}, {"name": "test_server_port_present", "status": "PASSED"}]}

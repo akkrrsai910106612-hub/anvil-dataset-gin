@@ -1,0 +1,1 @@
+{"tests": [{"name": "test_healthcheck_file_exists", "status": "PASSED"}, {"name": "test_health_route_present", "status": "PASSED"}, {"name": "test_ready_route_present", "status": "PASSED"}, {"name": "test_status_ok_present", "status": "PASSED"}, {"name": "test_ready_true_present", "status": "PASSED"}, {"name": "test_server_port_present", "status": "PASSED"}]}
